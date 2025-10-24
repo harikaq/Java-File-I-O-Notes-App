@@ -1,0 +1,68 @@
+Java File I/O - Note App
+
+import java.io.*;
+import java.util.Scanner;
+
+public class NotesApp {
+    private static final String FILE_NAME = "notes.txt";
+    private static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        int choice;
+
+        do {
+            System.out.println("1. Write a New Note");
+            System.out.println("2. View All Notes");
+            System.out.println("3. Exit");
+            System.out.print("Enter your choice: ");
+            choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+                case 1 -> writeNote();
+                case 2 -> readNotes();
+                case 3 -> System.out.println("Exiting... Goodbye!");
+                default -> System.out.println("Invalid choice! Try again.");
+            }
+
+        } while (choice != 3);
+    }
+
+    private static void writeNote() {
+        try (FileWriter writer = new FileWriter(FILE_NAME, true)) {
+            System.out.println("Enter your note (type 'END' on a new line to finish):");
+            StringBuilder note = new StringBuilder();
+
+            while (true) {
+                String line = sc.nextLine();
+                if (line.equalsIgnoreCase("END")) break;
+                note.append(line).append(System.lineSeparator());
+            }
+
+            writer.write(note.toString());
+            writer.write("-----\n");
+            System.out.println("Note saved successfully!");
+        } catch (IOException e) {
+            System.out.println("Error writing to file: " + e.getMessage());
+        }
+    }
+
+    private static void readNotes() {
+        try (BufferedReader reader = new BufferedReader(new FileReader(FILE_NAME))) {
+            System.out.println("\n--- Your Notes ---");
+            String line;
+            boolean empty = true;
+
+            while ((line = reader.readLine()) != null) {
+                System.out.println(line);
+                empty = false;
+            }
+
+            if (empty) System.out.println("(No notes found)");
+        } catch (FileNotFoundException e) {
+            System.out.println("No notes file found yet. Try writing a note first.");
+        } catch (IOException e) {
+            System.out.println("Error reading file: " + e.getMessage());
+        }
+    }
+}
